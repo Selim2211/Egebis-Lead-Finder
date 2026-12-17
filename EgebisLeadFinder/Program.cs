@@ -346,6 +346,7 @@ app.UseSerilogRequestLogging(o => o.GetLevel = (ctx, elapsedMs, ex) =>
     ex is not null || ctx.Response.StatusCode >= 500 ? LogEventLevel.Error
     : elapsedMs > 2000 ? LogEventLevel.Warning                       // sunucuda yavas sayfayi bulmak icin
     : StaticPaths.IsStatic(ctx.Request.Path) || ctx.Request.Path.StartsWithSegments("/Company/JobStatus")
+      || EgebisLeadFinder.Services.Diagnostics.StartupWarmup.IsWarmupRequest(ctx)
       || ctx.Request.Path.StartsWithSegments("/health") ? LogEventLevel.Debug
     : LogEventLevel.Information);
 app.UseResponseCompression();

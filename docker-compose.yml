@@ -28,6 +28,9 @@ services:
     # geri okunuyordu. Bellekte kalirlar (veritabani kucuk; 1 GB fazlasiyla yeter).
     mem_limit: 1g
     memswap_limit: 1g
+    # Islemci onceligi: sunucu kalabalikken (yuk > islemci sayisi) diger konteynerlerden once pay alir
+    # (varsayilan 1024). Sunucu bosken etkisi yoktur, kimseyi sinirlamaz.
+    cpu_shares: 2048
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-egebisleadfinder}
       POSTGRES_USER: ${POSTGRES_USER:-egebis}
@@ -55,6 +58,8 @@ services:
     restart: unless-stopped
     mem_limit: 1536m
     memswap_limit: 1536m
+    # Islemci onceligi (bkz. db): kalabalik sunucuda sayfa istekleri siraya en arkadan girmesin.
+    cpu_shares: 2048
     # Seyir'de ayni ofis ag/VPN'inde bulunan sorunun cozumu: yol MTU'su dusukse buyuk yanitlar (HTML sayfasi)
     # takilir, kucukler hizli gelir. MTU kesfi acilir, bosta kalan baglantida yavas baslangic kapatilir.
     sysctls:

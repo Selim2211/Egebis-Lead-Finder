@@ -51,7 +51,8 @@ public class RequestTimingMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
-        if (StaticPaths.IsStatic(context.Request.Path))
+        // Uygulamanin kendi "hazir tutma" istekleri kullanici istegi degildir, olcume girmez.
+        if (StaticPaths.IsStatic(context.Request.Path) || StartupWarmup.IsWarmupRequest(context))
         {
             await _next(context);
             return;

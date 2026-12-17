@@ -68,6 +68,27 @@ Canlıya çıkarken `cp .env.example .env` yapıp `POSTGRES_PASSWORD`'u değişt
   **Şifreli alanlar** yerel anahtarla şifrelendiği için yerel `EgebisLeadFinder/App_Data/field-encryption.key`
   dosyasının içeriğini sunucudaki `.env` dosyasına `ENCRYPTION_KEY=...` olarak yazın (uygulamayı başlatmadan önce).
 
+### Düzenli bakım ve izleme (sunucu)
+
+`deploy/bakim.sh` sunucuda cron ile çalışır:
+
+- **`izle`** (5 dakikada bir): uygulamanın yanıt süresi, sunucu yükü, boş bellek, swap ve disk doluluğu
+  `/var/log/egebis/izleme.log` dosyasına bir satır olarak yazılır. Sunucu sıkışıksa (yük > işlemci sayısı,
+  yanıt > 3 sn ya da hata) o anda en çok işlemci/bellek kullanan programlar da kaydedilir: yavaşlığın hangi
+  programdan geldiği sonradan görülür. Uygulama 15 dakika boyunca yanıt vermezse yeniden başlatılır.
+- **`gunluk`** (gece 03:30): veritabanı yedeği (`/var/backups/egebis`, 14 gün saklanır), `VACUUM ANALYZE`,
+  kullanılmayan Docker imajları ve 7 günden eski derleme önbelleğinin temizliği, disk raporu
+  (`/var/log/egebis/bakim.log`). Volume'ler ve konteynerler silinmez.
+
+```bash
+sudo install -m 750 deploy/bakim.sh /usr/local/bin/egebis-bakim
+sudo crontab -e
+# */5 * * * * /usr/local/bin/egebis-bakim izle   >/dev/null 2>&1
+# 30 3 * * *  /usr/local/bin/egebis-bakim gunluk >/dev/null 2>&1
+```
+
+Yavaşlık şikâyetinde önce `tail -n 100 /var/log/egebis/izleme.log` okunur.
+
 ### Veri şifreleme
 
 Kritik bilgiler veritabanında **AES-256-GCM** ile şifreli saklanır; uygulama içinde normal görünür:

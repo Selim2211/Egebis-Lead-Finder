@@ -17,7 +17,15 @@ namespace EgebisLeadFinder.Services.Diagnostics;
 /// </summary>
 public partial class DiagnosticsService
 {
-    private static readonly DateTime StartedAt = DateTime.UtcNow;
+    // Uygulamanin gercek acilis ani (surec baslangici). Eskiden sinifin ilk kullanildigi an aliniyordu:
+    // teshis her zaman "Çalışma süresi: 0 dk" gosteriyordu.
+    private static readonly DateTime StartedAt = ProcessStartUtc();
+
+    private static DateTime ProcessStartUtc()
+    {
+        try { using var p = Process.GetCurrentProcess(); return p.StartTime.ToUniversalTime(); }
+        catch { return DateTime.UtcNow; }
+    }
     private static readonly string[] ExternalHosts =
     {
         "https://fonts.googleapis.com", "https://cdn.jsdelivr.net", "https://api.groq.com",
