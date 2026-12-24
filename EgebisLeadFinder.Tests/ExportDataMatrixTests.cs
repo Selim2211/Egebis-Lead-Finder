@@ -109,23 +109,26 @@ public class ExportDataMatrixTests
         var listTables = ExportService.CompanyTables(companies);
         using (var wb = new XLWorkbook(new MemoryStream(ExportService.ToXlsx(listTables))))
         {
-            // Tek sayfa: her satır firma + bir kişisi; kişisi olmayan firma tek satır.
+            // Tek sayfa, her firma tek satır; kişileri aynı hücrede alt alta, her sütunda aynı sırada.
             if (wb.Worksheets.Count != 1) problems.Add($"Liste {wb.Worksheets.Count} sayfa, tek sayfa olmalı");
             var sheet = Reader(wb.Worksheet(1), listTables[0]);
             var row = 2;
             foreach (var c in companies)
             {
-                var people = c.Contacts.OrderByDescending(p => p.TitleScore).ThenBy(p => p.Id).Cast<Contact?>().ToList();
-                if (people.Count == 0) people.Add(null);
-                foreach (var p in people)
+                var people = c.Contacts.OrderByDescending(p => p.TitleScore).ThenBy(p => p.Id).ToList();
+                string? Lines(Func<Contact, string?> pick)
+                {
+                    var values = people.Select(p => (pick(p) ?? "").Replace("\n", " ")).ToList();
+                    return values.All(v => v == "") ? null : string.Join("\n", values.Select(v => v == "" ? "—" : v));
+                }
                 {
                     sheet(row, "Firma", c.Name); sheet(row, "Web sitesi", c.Website); sheet(row, "Adres", c.Address); sheet(row, "Şehir", c.City);
                     sheet(row, "Ülke", c.Country); sheet(row, "NACE", c.NaceCode); sheet(row, "Puan", c.Score.ToString());
                     sheet(row, "Uygunluk (%)", c.FitScore?.ToString()); sheet(row, "Neden", c.FitReason);
                     sheet(row, "Kişi sayısı", c.Contacts.Count.ToString()); sheet(row, "Lead sayısı", c.Leads.Count.ToString());
-                    sheet(row, "Kişi", p?.Name); sheet(row, "Ünvan", p?.Title); sheet(row, "E-posta", p?.Email); sheet(row, "Telefon", p?.Phone);
-                    sheet(row, "Kişi konumu", p?.Location); sheet(row, "Kişi kaynağı", p is null ? null : ExportService.SourceLabel(p.Source));
-                    sheet(row, "Kişi profili", p?.SourceUrl);
+                    sheet(row, "Kişi", Lines(p => p.Name)); sheet(row, "Ünvan", Lines(p => p.Title)); sheet(row, "E-posta", Lines(p => p.Email)); sheet(row, "Telefon", Lines(p => p.Phone));
+                    sheet(row, "Kişi konumu", Lines(p => p.Location)); sheet(row, "Kişi kaynağı", Lines(p => ExportService.SourceLabel(p.Source)));
+                    sheet(row, "Kişi profili", Lines(p => p.SourceUrl));
                     row++;
                 }
             }
@@ -173,7 +176,7 @@ public class ExportDataMatrixTests
 
         var table = listTables[0];
         var records = CsvRecords(System.Text.Encoding.UTF8.GetString(ExportService.ToCsv(table)).TrimStart((char)0xFEFF));
-        var expectedRows = companies.Sum(c => Math.Max(1, c.Contacts.Count));
+        var expectedRows = companies.Count;
         if (records.Count != expectedRows + 1) problems.Add($"CSV kayıt sayısı {records.Count - 1} ≠ {expectedRows}");
         foreach (var (r, i) in records.Select((r, i) => (r, i)))
             if (r.Count != table.Headers.Length) problems.Add($"CSV satır {i}: {r.Count} alan ≠ {table.Headers.Length}");
@@ -184,6 +187,22 @@ public class ExportDataMatrixTests
     public void Her_turden_veride_tum_disa_aktarimlar_hucre_hucre_dogru()
     {
         Assert.Empty(CheckAll(Stored()));
+    }
+
+    [Fact]
+    public void Firma_listesinde_her_firma_tek_satir_ve_kisi_bilgileri_ayni_sirada()
+    {
+        var companies = Stored();
+        var table = ExportService.CompanyTables(companies)[0];
+        Assert.Equal(companies.Select(c => c.Name), table.Rows.Select(r => (string?)r[0]));
+
+        string[] Cell(int row, string header) => ((string?)table.Rows[row][Array.IndexOf(table.Headers, header)])?.Split('\n') ?? Array.Empty<string>();
+        Assert.Equal(new[] { "Ayşe Yılmaz", "Mehmet Öztürk", "İletişim" }, Cell(0, "Kişi"));
+        Assert.Equal(new[] { "ayse.yilmaz@tam" + DomainTail, "—", "info@tam" + DomainTail }, Cell(0, "E-posta"));
+        Assert.Equal(new[] { "Bilgi İşlem Müdürü", "Genel Müdür", "—" }, Cell(0, "Ünvan"));
+        foreach (var (c, i) in companies.Select((c, i) => (c, i)))
+            foreach (var header in ExportService.ContactColumns)
+                Assert.Contains(Cell(i, header).Length, new[] { 0, c.Contacts.Count });
     }
 
     [Fact]
