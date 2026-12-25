@@ -62,40 +62,63 @@
         <h1>Firmalar</h1>
         <div class="page-sub">Keşfedilen firmalar ve satış takibi</div>
     </div>
-    <div class="d-flex gap-2 align-items-center">
-        @* Yesil Excel dugmesi: ekrandaki filtrelerle firmalar + kisiler (.xlsx). CSV yalnizca baska programlar icin. *@
+    <div class="head-actions">
         <link rel="stylesheet" href="~/css/transfer.css" asp-append-version="true" />
-        <a class="btn btn-sm btn-transfer d-inline-flex align-items-center gap-1" href="@QueryUrl.WithPath(req, "/Company/Export", "format", "xlsx")"
-           title="Ekrandaki filtrelerle firmaları Excel (.xlsx) olarak indir: her firma tek satır, kişileri hücrede alt alta">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
-            Excel'e aktar
-        </a>
-        <a class="btn btn-sm btn-link px-1" href="@QueryUrl.WithPath(req, "/Company/Export", "format", "csv")"
-           title="Excel dışındaki programlar için (noktalı virgül ayraçlı, UTF-8)">CSV</a>
-        @* Toplu aktarim: kartlarda secim kutusu acilir; secilen firmalar tek dosyada, her biri ayri sayfada. *@
-        <button type="button" class="btn btn-sm btn-bulk-transfer d-inline-flex align-items-center gap-1" id="bulkExportToggle"
-                aria-pressed="false" title="Firmaları seçin; her firma tek Excel dosyasında ayrı bir sayfada olur">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="m14 17 2 2 4-4" /></svg>
-            Toplu Excel'e aktar
-        </button>
-        @* Toplu lead acma: ayni secim modu; onay penceresi once kac kredi gidecegini soyler. *@
-        <button type="button" class="btn btn-sm btn-bulk-reveal d-inline-flex align-items-center gap-1" id="bulkRevealToggle"
+        @* Toplu lead acma: secim modu; onay penceresi once kac kredi gidecegini soyler. *@
+        <button type="button" class="head-btn head-btn-reveal" id="bulkRevealToggle"
                 aria-pressed="false" title="Firmaları seçin; bulunan kişilerin e-postaları toplu açılır. Harcanacak kredi önce gösterilir">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
-            Toplu lead aç
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+            <span>Toplu lead aç</span>
         </button>
-        @if (Model.Pool is { Companies: > 0 } pool && User.IsInRole("Admin"))
-        {
-            <form method="post" asp-action="DeleteAll" class="m-0"
-                  data-confirm="@($"{pool.Companies} firma, {pool.Contacts} kişi, {pool.Leads} lead ve {pool.Emails} gönderilmiş mail kaydı kalıcı olarak silinecek. Bu işlem geri alınamaz. Salesforce'a aktarılmış kayıtlar orada kalır.")"
-                  data-confirm-title="Tüm firmalar silinsin mi?" data-confirm-ok="Evet, hepsini sil"
-                  data-confirm-tone="danger" data-confirm-require="SİL">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="confirm" value="SİL" />
-                <button type="submit" class="btn btn-outline-danger">Tümünü sil</button>
-            </form>
-        }
-        <a class="btn btn-accent" asp-action="Search">Firma Ara</a>
+        @* Toplu aktarim: kartlarda secim kutusu acilir; secilen firmalar tek dosyada, her biri ayri sayfada. *@
+        <button type="button" class="head-btn head-btn-excel" id="bulkExportToggle"
+                aria-pressed="false" title="Firmaları seçin; her firma tek Excel dosyasında ayrı bir sayfada olur">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="m14 17 2 2 4-4" /></svg>
+            <span>Toplu Excel'e aktar</span>
+        </button>
+        @* Yesil Excel dugmesi: ekrandaki filtrelerle firmalar + kisiler (.xlsx). *@
+        <a class="head-btn btn-transfer" href="@QueryUrl.WithPath(req, "/Company/Export", "format", "xlsx")"
+           title="Ekrandaki filtrelerle firmaları Excel (.xlsx) olarak indir: her firma tek satır, kişileri hücrede alt alta">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
+            <span>Excel'e aktar</span>
+        </a>
+        <a class="head-btn btn-accent" asp-action="Search">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <span>Firma Ara</span>
+        </a>
+        @* Seyrek kullanilanlar: CSV (baska programlar icin) ve yoneticinin "Tumunu sil"i. *@
+        <div class="dropdown">
+            <button type="button" class="head-btn head-btn-icon" data-bs-toggle="dropdown" aria-expanded="false"
+                    aria-label="Diğer işlemler" title="Diğer işlemler">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <a class="dropdown-item head-menu-item" href="@QueryUrl.WithPath(req, "/Company/Export", "format", "csv")"
+                       title="Excel dışındaki programlar için (noktalı virgül ayraçlı, UTF-8)">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6" /></svg>
+                        CSV olarak indir
+                    </a>
+                </li>
+                @if (Model.Pool is { Companies: > 0 } pool && User.IsInRole("Admin"))
+                {
+                    <li><hr class="dropdown-divider" /></li>
+                    <li>
+                        <form method="post" asp-action="DeleteAll" class="m-0"
+                              data-confirm="@($"{pool.Companies} firma, {pool.Contacts} kişi, {pool.Leads} lead ve {pool.Emails} gönderilmiş mail kaydı kalıcı olarak silinecek. Bu işlem geri alınamaz. Salesforce'a aktarılmış kayıtlar orada kalır.")"
+                              data-confirm-title="Tüm firmalar silinsin mi?" data-confirm-ok="Evet, hepsini sil"
+                              data-confirm-tone="danger" data-confirm-require="SİL">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="confirm" value="SİL" />
+                            <button type="submit" class="dropdown-item head-menu-item is-danger">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6" /></svg>
+                                Tümünü sil
+                            </button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        </div>
     </div>
 </div>
 
@@ -559,7 +582,9 @@ else
                     }
                 </a>
 
+                @* Solda satis asamalari (isaretlenir), sagda araclar; hepsi tek satir. *@
                 <div class="company-card-actions">
+                    <div class="action-stages" role="group" aria-label="Satış aşaması">
                     @foreach (var a in actions)
                     {
                         <button type="submit" form="stageForm"
@@ -591,6 +616,8 @@ else
                             <span class="action-date">@(a.At?.ToLocalTime().ToString("dd.MM"))</span>
                         </button>
                     }
+                    </div>
+                    <div class="action-tools">
                     <button type="submit" form="stageForm"
                             formaction="@Url.Action("ToggleWatch", "News", new { id = company.Id })"
                             class="action-btn action-watch @(Model.WatchedIds.Contains(company.Id) ? "is-active" : "")"
@@ -623,6 +650,7 @@ else
                         </svg>
                         <span class="action-label">Sil</span>
                     </button>
+                    </div>
                 </div>
             </article>
         }

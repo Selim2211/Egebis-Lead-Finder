@@ -28,34 +28,6 @@
 .transfer-group .btn-transfer + .btn-transfer { margin-left: -1px; }
 
 /* ===== Toplu Excel'e aktar: secim modu ===== */
-:root[data-theme] .btn-bulk-transfer {
-    background: transparent;
-    border: 1px solid #16a34a;
-    color: #15803d;
-    font-weight: 600;
-}
-:root[data-theme] .btn-bulk-transfer:hover,
-:root[data-theme] .btn-bulk-transfer:focus-visible,
-:root[data-theme] .btn-bulk-transfer.is-on {
-    background: rgba(22, 163, 74, .12);
-    border-color: #15803d;
-    color: #166534;
-}
-:root[data-theme="dark"] .btn-bulk-transfer { border-color: #4ade80; color: #86efac; }
-:root[data-theme="dark"] .btn-bulk-transfer:hover,
-:root[data-theme="dark"] .btn-bulk-transfer:focus-visible,
-:root[data-theme="dark"] .btn-bulk-transfer.is-on { background: rgba(74, 222, 128, .14); border-color: #86efac; color: #bbf7d0; }
-
-/* Toplu lead ac: Excel'in yesilinden ayrilsin diye mavi */
-:root[data-theme] .btn-bulk-reveal { background: transparent; border: 1px solid #0284c7; color: #0369a1; font-weight: 600; }
-:root[data-theme] .btn-bulk-reveal:hover,
-:root[data-theme] .btn-bulk-reveal:focus-visible,
-:root[data-theme] .btn-bulk-reveal.is-on { background: rgba(2, 132, 199, .12); border-color: #0369a1; color: #075985; }
-:root[data-theme="dark"] .btn-bulk-reveal { border-color: #38bdf8; color: #7dd3fc; }
-:root[data-theme="dark"] .btn-bulk-reveal:hover,
-:root[data-theme="dark"] .btn-bulk-reveal:focus-visible,
-:root[data-theme="dark"] .btn-bulk-reveal.is-on { background: rgba(56, 189, 248, .14); border-color: #7dd3fc; color: #bae6fd; }
-
 /* Secim kutusu yalnizca secim modunda gorunur; kartin sag ust kosesinde (bu modda kullanilmayan yildizin yerinde). */
 .company-card .bulk-check { display: none; }
 body.bulk-mode .company-card .bulk-check {
@@ -102,9 +74,12 @@ body.bulk-mode .company-card .company-card-fav { visibility: hidden; }
 /* Alttaki sabit cubuk */
 .bulk-bar {
     position: fixed;
-    left: 50%;
+    /* transform ile ortalanmaz: giris animasyonu transform kullandigi icin cubuk yandan kayiyordu */
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    transform: none;
     bottom: 1rem;
-    transform: translateX(-50%);
     z-index: 1030;
     width: min(56rem, calc(100vw - 2rem));
     display: flex;

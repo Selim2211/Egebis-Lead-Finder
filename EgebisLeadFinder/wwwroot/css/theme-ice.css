@@ -407,3 +407,119 @@ body.eg-app::after, :root[data-theme="dark"] body.eg-app::after { background: no
     border-color: rgba(252, 211, 77, .45);
     color: #fde68a;
 }
+
+/* ===== Firmalar: ust dugmeler =====
+   Hepsi ayni boy ve kose; zemin sakin, isin rengi yalnizca ikonda. Dolu renk iki ana iste: Excel ve Firma Ara. */
+.head-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; }
+:root[data-theme] .head-btn {
+    --tone: var(--ice-btn-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    height: 2.5rem;
+    padding: 0 .95rem;
+    border: 1px solid var(--ice-btn-bd);
+    border-radius: 10px;
+    background: var(--ice-btn-bg);
+    color: var(--eg-text);
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+}
+.head-btn svg { flex-shrink: 0; color: var(--tone); }
+:root[data-theme] .head-btn:active { transform: scale(.98); }
+:root[data-theme] .head-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:root[data-theme] .head-btn-reveal { --tone: #0284c7; }
+:root[data-theme] .head-btn-excel { --tone: #15803d; }
+:root[data-theme="dark"] .head-btn-reveal { --tone: #7dd3fc; }
+:root[data-theme="dark"] .head-btn-excel { --tone: #6ee7a0; }
+:root[data-theme] .head-btn:not(.btn-transfer):not(.btn-accent):hover,
+:root[data-theme] .head-btn-icon.show {
+    background: color-mix(in srgb, var(--tone) 10%, var(--ice-btn-bg));
+    border-color: color-mix(in srgb, var(--tone) 55%, var(--ice-btn-bd));
+}
+/* Secim modu acikken dugme basili kalir */
+:root[data-theme] .head-btn.is-on {
+    background: color-mix(in srgb, var(--tone) 18%, var(--ice-btn-bg));
+    border-color: var(--tone);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 20%, transparent);
+}
+:root[data-theme] .head-btn.btn-transfer { background: #15803d; border-color: #15803d; color: #fff; }
+:root[data-theme] .head-btn.btn-transfer:hover { background: #166534; border-color: #166534; color: #fff; box-shadow: none; }
+:root[data-theme="dark"] .head-btn.btn-transfer { background: #34d17b; border-color: #34d17b; color: #04210f; }
+:root[data-theme="dark"] .head-btn.btn-transfer:hover { background: #6ee7a0; border-color: #6ee7a0; color: #04210f; }
+.head-btn.btn-transfer svg, .head-btn.btn-accent svg { color: inherit; }
+:root[data-theme] .head-btn-icon { width: 2.5rem; padding: 0; }
+.head-menu-item { display: flex; align-items: center; gap: .6rem; padding-block: .5rem; font-size: .875rem; }
+.head-menu-item svg { flex-shrink: 0; opacity: .8; }
+.head-menu-item.is-danger, .head-menu-item.is-danger:hover { color: var(--bad) !important; }
+.head-menu-item.is-danger:hover { background: color-mix(in srgb, var(--bad) 12%, transparent) !important; }
+@media (max-width: 767.98px) {
+    .head-actions { justify-content: flex-start; width: 100%; }
+    :root[data-theme] .head-btn:not(.head-btn-icon) { flex: 1 1 auto; height: 2.75rem; }
+    :root[data-theme] .head-btn-icon { height: 2.75rem; width: 2.75rem; }
+}
+
+/* ===== Firma karti dugmeleri: tek satir. Solda satis asamalari (birlesik grup), sagda sade araclar ===== */
+:root[data-theme] .company-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    margin-top: auto;
+    padding: .6rem .8rem;
+}
+.action-stages {
+    display: flex;
+    flex: 1 1 auto;
+    max-width: 13rem;
+    border: 1px solid var(--ice-btn-bd);
+    border-radius: 10px;
+    background: var(--ice-btn-bg);
+    overflow: hidden;
+}
+.action-tools { display: flex; flex: 0 0 auto; gap: .15rem; }
+.company-card-actions .action-btn {
+    height: 2.25rem;
+    min-height: 0;
+    padding: 0;
+    gap: .3rem;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--eg-text-muted) !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+.action-stages .action-btn { flex: 1 1 0; border-radius: 0; }
+.action-stages .action-btn + .action-btn { border-left: 1px solid var(--ice-btn-bd) !important; }
+.action-tools .action-btn { width: 2.25rem; border-radius: 9px; }
+.company-card-actions .action-btn:hover {
+    background: color-mix(in srgb, var(--accent) 14%, transparent) !important;
+    color: var(--accent) !important;
+}
+.company-card-actions .action-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.action-stages .action-contacted { --on: #0369a1; }
+.action-stages .action-mailed { --on: #6d28d9; }
+.action-stages .action-project { --on: #047857; }
+.action-tools .action-watch { --on: #0f766e; }
+:root[data-theme="dark"] .action-stages .action-contacted { --on: #7dd3fc; }
+:root[data-theme="dark"] .action-stages .action-mailed { --on: #c4b5fd; }
+:root[data-theme="dark"] .action-stages .action-project { --on: #6ee7b7; }
+:root[data-theme="dark"] .action-tools .action-watch { --on: #5eead4; }
+.company-card-actions .action-btn.is-active {
+    background: color-mix(in srgb, var(--on, var(--accent)) 18%, transparent) !important;
+    color: var(--on, var(--accent)) !important;
+}
+.company-card-actions .action-btn.action-delete:hover,
+.company-card-actions .action-btn.action-blacklist:hover {
+    background: color-mix(in srgb, var(--bad) 14%, transparent) !important;
+    color: var(--bad) !important;
+}
+@media (max-width: 767.98px) {
+    .company-card-actions .action-btn { height: 2.5rem; }
+}
