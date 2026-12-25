@@ -392,3 +392,18 @@ body.eg-app::after, :root[data-theme="dark"] body.eg-app::after { background: no
 :root[data-theme] .lead-hero .lead-hero-wait,
 :root[data-theme] .lead-hero .lead-wait { color: rgba(226, 240, 255, .85); }
 :root[data-theme] .lead-hero .avatar-xl { border-color: rgba(255, 255, 255, .85); }
+
+/* ===== Lead olusturma listesinde secili kisi =====
+   Zemin sabit krem renkteydi; koyu temada acik renk yazi okunmuyordu. */
+:root[data-theme="dark"] .lead-option:has(input:checked) {
+    background: rgba(125, 211, 252, .14);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(125, 211, 252, .16);
+}
+/* Ayni sabit krem zemin: lead sayfasinda "E-postayi Ac" kutusu ve mail yazmada eksik gonderici uyarisi. */
+:root[data-theme="dark"] .reveal-box,
+:root[data-theme="dark"] .sender-line-missing {
+    background: rgba(251, 191, 36, .10);
+    border-color: rgba(252, 211, 77, .45);
+    color: #fde68a;
+}
