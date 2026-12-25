@@ -228,6 +228,7 @@ builder.Services.AddHttpClient<IPeopleSearchService, ApolloPeopleSearchService>(
 
 builder.Services.AddScoped<IContactEnrichmentService, HybridContactEnrichmentService>();
 builder.Services.AddScoped<ContactRevealService>();
+builder.Services.AddScoped<BulkRevealService>();
 
 // ================= Faz-II: firma on arastirma / rating =================
 

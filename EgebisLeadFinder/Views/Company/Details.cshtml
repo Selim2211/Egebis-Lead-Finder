@@ -227,6 +227,7 @@
             <partial name="_RatingCard" model="Model.Rating" />
         </div>
 
+        <partial name="_RevealFlash" />
         @if (TempData["EnrichSuccess"] is string enrichOk)
         {
             <div class="alert alert-success" data-flash="success">@enrichOk</div>
@@ -272,12 +273,24 @@
 
                 @* Ikinci adim: karar vericileri LinkedIn + Apollo ile ara.
                    Arama sirasinda otomatik calismaz, kullanici bilerek tetikler. *@
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                @{ var openable = Model.Company.Contacts.Count(c => string.IsNullOrWhiteSpace(c.Email) && !string.IsNullOrWhiteSpace(c.ApolloId)); }
+                @if (openable > 0)
+                {
+                    @* Bu firmanin acilmamis tum kisileri; onay penceresi once kac kredi gidecegini soyler. *@
+                    <button type="button" class="btn btn-sm btn-primary" id="revealAllButton" data-company-id="@Model.Company.Id"
+                            data-quote-url="@Url.Action("RevealQuote", "Company")" data-reveal-url="@Url.Action("StartRevealMany", "Company")"
+                            title="Açılmamış bütün kişilerin e-postasını açar. Harcanacak kredi önce gösterilir">
+                        Tümünü aç (@openable)
+                    </button>
+                }
                 <form method="post" asp-action="Enrich" asp-route-id="@Model.Company.Id" id="enrichForm">
                     @Html.AntiForgeryToken()
                     <button class="btn btn-sm btn-outline-primary" id="enrichButton">
                         Lead'leri Bul
                     </button>
                 </form>
+                </div>
             </div>
             @if (Model.Company.Contacts.Count == 0)
             {
@@ -502,6 +515,7 @@
 </div>
 
 @section Scripts {
+<script src="~/js/bulk-reveal.js" asp-append-version="true"></script>
 <script>
     (function () {
         // Konum karti: adres duzenleme ve kopyalama.

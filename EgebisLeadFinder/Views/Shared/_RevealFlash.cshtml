@@ -1,0 +1,13 @@
+@* Toplu e-posta acmanin sonucu (Company/RevealManyResult). *@
+@if (TempData["RevealSuccess"] is string revealOk)
+{
+    <div class="alert alert-success" data-flash="success">@revealOk</div>
+}
+@if (TempData["RevealInfo"] is string revealInfo)
+{
+    <div class="alert alert-secondary" data-flash="info">@revealInfo</div>
+}
+@if (TempData["RevealError"] is string revealError)
+{
+    <div class="alert alert-danger" data-flash="error" data-flash-timeout="0">@revealError</div>
+}

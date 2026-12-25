@@ -78,6 +78,12 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="m14 17 2 2 4-4" /></svg>
             Toplu Excel'e aktar
         </button>
+        @* Toplu lead acma: ayni secim modu; onay penceresi once kac kredi gidecegini soyler. *@
+        <button type="button" class="btn btn-sm btn-bulk-reveal d-inline-flex align-items-center gap-1" id="bulkRevealToggle"
+                aria-pressed="false" title="Firmaları seçin; bulunan kişilerin e-postaları toplu açılır. Harcanacak kredi önce gösterilir">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+            Toplu lead aç
+        </button>
         @if (Model.Pool is { Companies: > 0 } pool && User.IsInRole("Admin"))
         {
             <form method="post" asp-action="DeleteAll" class="m-0"
@@ -93,6 +99,7 @@
     </div>
 </div>
 
+<partial name="_RevealFlash" />
 @if (!string.IsNullOrWhiteSpace(TempData["SettingsSaved"] as string))
 {
     <div class="alert alert-success" data-flash="success">@TempData["SettingsSaved"]</div>
@@ -477,7 +484,7 @@ else
             };
 
             <article class="company-card @(company.ProjectStartedAt is not null ? "is-project" : "")" data-company-id="@company.Id">
-                <label class="bulk-check" title="Toplu Excel'e aktarım için seç">
+                <label class="bulk-check" title="Bu firmayı seç">
                     <input type="checkbox" class="bulk-check-input" value="@company.Id" data-company-name="@company.Name" aria-label="@($"{company.Name} firmasını seç")" />
                     <span class="bulk-check-box" aria-hidden="true"></span>
                 </label>
@@ -623,8 +630,9 @@ else
     <partial name="_Pager" model="Model.Pager" />
 }
 
-@* Toplu Excel'e aktar: secim modunda altta sabit cubuk. Secim sayfalar arasi korunur (oturum boyunca). *@
-<div class="bulk-bar" id="bulkBar" hidden role="region" aria-label="Toplu Excel'e aktarım"
+@* Toplu islemler (Excel'e aktar / lead ac): secim modunda altta sabit cubuk. Secim sayfalar arasi korunur (oturum boyunca). *@
+<div class="bulk-bar" id="bulkBar" hidden role="region" aria-label="Toplu işlem"
+     data-quote-url="@Url.Action("RevealQuote", "Company")" data-reveal-url="@Url.Action("StartRevealMany", "Company")"
      data-export-url="@Url.Action("ExportMany", "DataTransfer")" data-max="@ExportService.MaxBulkCompanies">
     <div class="bulk-bar-info">
         <strong class="bulk-bar-count" id="bulkCount">0</strong>
@@ -638,6 +646,10 @@ else
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
             Excel'e aktar
         </button>
+        <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" id="bulkReveal" hidden disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+            Krediyi göster ve aç
+        </button>
         <button type="button" class="btn btn-sm btn-link" id="bulkCancel">Vazgeç</button>
     </div>
 </div>
@@ -649,6 +661,7 @@ else
 
 @section Scripts {
 <script src="~/js/list-filter.js" asp-append-version="true"></script>
+<script src="~/js/bulk-reveal.js" asp-append-version="true"></script>
 <script src="~/js/bulk-export.js" asp-append-version="true"></script>
 <script>
     (function () {

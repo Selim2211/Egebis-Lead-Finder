@@ -46,6 +46,16 @@
 :root[data-theme="dark"] .btn-bulk-transfer:focus-visible,
 :root[data-theme="dark"] .btn-bulk-transfer.is-on { background: rgba(74, 222, 128, .14); border-color: #86efac; color: #bbf7d0; }
 
+/* Toplu lead ac: Excel'in yesilinden ayrilsin diye mavi */
+:root[data-theme] .btn-bulk-reveal { background: transparent; border: 1px solid #0284c7; color: #0369a1; font-weight: 600; }
+:root[data-theme] .btn-bulk-reveal:hover,
+:root[data-theme] .btn-bulk-reveal:focus-visible,
+:root[data-theme] .btn-bulk-reveal.is-on { background: rgba(2, 132, 199, .12); border-color: #0369a1; color: #075985; }
+:root[data-theme="dark"] .btn-bulk-reveal { border-color: #38bdf8; color: #7dd3fc; }
+:root[data-theme="dark"] .btn-bulk-reveal:hover,
+:root[data-theme="dark"] .btn-bulk-reveal:focus-visible,
+:root[data-theme="dark"] .btn-bulk-reveal.is-on { background: rgba(56, 189, 248, .14); border-color: #7dd3fc; color: #bae6fd; }
+
 /* Secim kutusu yalnizca secim modunda gorunur; kartin sag ust kosesinde (bu modda kullanilmayan yildizin yerinde). */
 .company-card .bulk-check { display: none; }
 body.bulk-mode .company-card .bulk-check {

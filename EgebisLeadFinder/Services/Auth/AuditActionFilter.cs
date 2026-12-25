@@ -37,6 +37,7 @@ public class AuditActionFilter : IAsyncActionFilter
             ["Company.SyncToSalesforce"] = ("salesforce.sync", "Firma Salesforce'a gönderildi"),
             ["Company.Enrich"] = ("company.enrich", "Karar vericiler arandı"),
             ["Company.RevealContactEmail"] = ("contact.reveal", "Kişi e-postası açıldı (kredi)"),
+            ["Company.StartRevealMany"] = ("contact.revealmany", "Kişilerin e-postaları toplu açıldı (kredi)"),
             ["Company.CreateLead"] = ("lead.create", "Lead oluşturuldu"),
             ["Company.Export"] = ("export.companies", "Firmalar dışa aktarıldı"),
             ["DataTransfer.Export"] = ("export.company", "Firma Excel olarak dışa aktarıldı"),

@@ -1507,6 +1507,123 @@ public class CompanyController : Controller
     }
 
     /// <summary>
+    /// Toplu acmadan once kredi hesabi: hicbir dis istek atmaz, kredi harcamaz. Onay penceresinin metnini de dondurur.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> RevealQuote([FromQuery] int[]? ids, [FromServices] BulkRevealService bulk,
+        [FromServices] ISettingsService settings, CancellationToken ct)
+    {
+        var (wanted, error) = RevealIds(ids);
+        if (error is not null) return BadRequest(new { error });
+
+        var quote = await bulk.QuoteAsync(wanted, User.UserId(), User.IsAdmin(), ct);
+        if (quote.Credits == 0)
+        {
+            var reason = quote.AlreadyOpen > 0
+                ? "Açılacak kişi yok: Apollo'da bulunan kişilerin e-postaları zaten açık."
+                : "Açılacak kişi yok. Önce firma sayfasındaki \"Lead'leri Bul\" ile kişileri bulun.";
+            return Json(new { credits = 0, message = reason });
+        }
+
+        if (string.IsNullOrWhiteSpace(await settings.GetAsync(SettingKeys.ApolloApiKey, ct)))
+            return BadRequest(new { error = new MissingApiKeyException("Apollo").Message });
+
+        var parts = new List<string>
+        {
+            $"{quote.Credits} kişinin e-postası Apollo'dan açılacak.",
+            $"Bunun için en fazla {quote.Credits} kredi harcanır (kişi başı 1 kredi)."
+        };
+        if (quote.AlreadyOpen > 0) parts.Add($"E-postası zaten açık olan {quote.AlreadyOpen} kişi atlanır.");
+        if (quote.NoApolloId > 0) parts.Add($"Apollo kaydı olmayan {quote.NoApolloId} kişi açılamaz.");
+        if (quote.Companies > 1 && quote.CompaniesWithoutOpenable > 0)
+            parts.Add($"{quote.CompaniesWithoutOpenable} firmada açılacak kişi yok.");
+        if (quote.LowFitCompanies > 0) parts.Add($"Dikkat: {quote.LowFitCompanies} firmanın bize uygunluğu düşük.");
+
+        return Json(new
+        {
+            credits = quote.Credits,
+            title = $"{quote.Credits} kredi harcansın mı?",
+            message = string.Join(" ", parts),
+            ok = $"{quote.Credits} kredi harca ve aç"
+        });
+    }
+
+    /// <summary>
+    /// Onaylanan toplu acmayi arka planda baslatir (KREDI HARCAR). confirmedCredits kullanicinin onay penceresinde
+    /// gordugu sayidir; bu arada daha fazla kisi eklendiyse is baslamaz, yeni sayi icin yeniden onay istenir.
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> StartRevealMany([FromForm] int[]? ids, [FromForm] int confirmedCredits, [FromForm] string? returnUrl,
+        [FromServices] BulkRevealService bulk, CancellationToken ct)
+    {
+        var (wanted, error) = RevealIds(ids);
+        if (error is not null) return BadRequest(new { error });
+
+        var quote = await bulk.QuoteAsync(wanted, User.UserId(), User.IsAdmin(), ct);
+        if (quote.Credits == 0) return BadRequest(new { error = "Açılacak kişi yok." });
+        if (quote.Credits > confirmedCredits)
+            return Conflict(new { error = "Açılacak kişi sayısı değişti. Kredi harcanmadı; yeniden deneyip yeni sayıyı onaylayın." });
+        if (!BulkRevealService.TryReserve(quote.ContactIds))
+            return Conflict(new { error = "Bu kişilerden bazıları şu an başka bir işlemde açılıyor. Bitince yeniden deneyin." });
+
+        var job = _progress.Create();
+        var contactIds = quote.ContactIds;
+        var back = Url.IsLocalUrl(returnUrl) ? returnUrl : null;
+        var resultUrl = Url.Action(nameof(RevealManyResult), new { jobId = job.Id, returnUrl = back })!;
+        AuditActionFilter.SetAuditSummary(HttpContext,
+            $"Kişilerin e-postaları toplu açılıyor: {quote.Companies} firma, {quote.Credits} kişi (en fazla {quote.Credits} kredi)");
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var result = await BulkRevealService.RunAsync(contactIds, async contactId =>
+                {
+                    // Her kisi kendi kapsaminda: biri hata verirse digerlerinin kaydi etkilenmez.
+                    await using var scope = _scopeFactory.CreateAsyncScope();
+                    return await scope.ServiceProvider.GetRequiredService<ContactRevealService>().RevealAsync(contactId, CancellationToken.None);
+                },
+                (done, opened) => _progress.Report(job.Id, done * 100 / contactIds.Count, "E-postalar açılıyor…",
+                    $"{done + 1} / {contactIds.Count} kişi, {opened} açıldı"),
+                job.Token);
+
+                if (result.Cancelled) _progress.MarkCancelled(job.Id, resultUrl, result);
+                else _progress.Complete(job.Id, resultUrl, result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Toplu e-posta açma başarısız.");
+                _progress.Fail(job.Id, "Toplu açma yarıda kaldı. Açılan kişiler kaydedildi.");
+            }
+            finally
+            {
+                BulkRevealService.Release(contactIds);
+            }
+        });
+
+        return Json(new { jobId = job.Id, progressUrl = Url.Action(nameof(JobStatus), new { jobId = job.Id }) });
+    }
+
+    /// <summary>Toplu acma bitince sonucu bildirim olarak gosterip kullanicinin geldigi sayfaya dondurur.</summary>
+    [HttpGet]
+    public IActionResult RevealManyResult(string jobId, string? returnUrl)
+    {
+        if (_progress.Get(jobId)?.Payload is BulkRevealResult result)
+            TempData[result.StopReason is not null ? "RevealError" : result.Opened > 0 ? "RevealSuccess" : "RevealInfo"] = result.Summary();
+        return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : RedirectToAction(nameof(Index));
+    }
+
+    private static (List<int> Ids, string? Error) RevealIds(int[]? ids)
+    {
+        var wanted = (ids ?? Array.Empty<int>()).Where(id => id > 0).Distinct().ToList();
+        if (wanted.Count == 0) return (wanted, "En az bir firma seçin.");
+        return wanted.Count > ExportService.MaxBulkCompanies
+            ? (wanted, $"Tek seferde en fazla {ExportService.MaxBulkCompanies} firma seçilebilir.")
+            : (wanted, null);
+    }
+
+    /// <summary>
     /// Faz-II: bu firma icin ucretsiz kaynaklardan (haber, KAP, resmi kayit linkleri)
     /// on arastirma yapar ve trafik isigi sinyali uretir. Lead puanindan bagimsizdir.
     /// Arama sirasinda calismaz; kullanici bilerek tetikler.

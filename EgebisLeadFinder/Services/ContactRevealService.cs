@@ -5,7 +5,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EgebisLeadFinder.Services;
 
-public record RevealOutcome(bool Success, string Message, bool IsError = false);
+/// <summary>Stop: anahtar/kredi/kota sorunu; toplu acmada kalan kisiler denenmez.</summary>
+public record RevealOutcome(bool Success, string Message, bool IsError = false, bool Stop = false);
 
 /// <summary>
 /// Tek kisinin e-postasini Apollo people/match ile acar (KREDI HARCAR). Firma detayi
@@ -56,7 +57,7 @@ public class ContactRevealService
         {
             var match = await _emailFinder.MatchByIdAsync(contact.ApolloId, ct);
             if (!match.Found)
-                return new RevealOutcome(false, match.Error ?? "Bu kişi için e-posta bulunamadı.");
+                return new RevealOutcome(false, match.Error ?? "Bu kişi için e-posta bulunamadı.", match.IsFailure, match.Stop);
 
             contact.Email = match.Email;
             contact.Phone ??= match.Phone;
@@ -92,7 +93,7 @@ public class ContactRevealService
         }
         catch (MissingApiKeyException ex)
         {
-            return new RevealOutcome(false, ex.Message, IsError: true);
+            return new RevealOutcome(false, ex.Message, IsError: true, Stop: true);
         }
         catch (Exception ex)
         {

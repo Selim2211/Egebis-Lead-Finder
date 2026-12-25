@@ -23,6 +23,12 @@ public class PersonMatchResult
     public string? Phone { get; init; }
     public string? Error { get; init; }
 
+    /// <summary>Teknik hata (zaman asimi, sunucu hatasi); "e-posta bulunamadi" sonucundan farklidir.</summary>
+    public bool IsFailure { get; init; }
+
+    /// <summary>Baska kisiyle denemek anlamsiz: anahtar yok/gecersiz, kredi bitti veya kota doldu. Toplu acma durur.</summary>
+    public bool Stop { get; init; }
+
     /// <summary>Id bazli eslesmede acilan tam isim (soyad artik gizli degil).</summary>
     public string? Name { get; init; }
     public string? FirstName { get; init; }
@@ -41,4 +47,6 @@ public class PersonMatchResult
     public bool Found => Email is not null;
 
     public static PersonMatchResult NotFound(string? error = null) => new() { Error = error };
+
+    public static PersonMatchResult Failure(string error, bool stop = false) => new() { Error = error, IsFailure = true, Stop = stop };
 }

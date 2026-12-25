@@ -75,7 +75,7 @@ public class ApolloPersonEmailFinder : IPersonEmailFinder
         // Anahtar once Ayarlar ekranindan, orada bos ise yapilandirmadan okunur.
         var apiKey = await _settings.GetAsync(SettingKeys.ApolloApiKey, ct);
         if (string.IsNullOrWhiteSpace(apiKey))
-            return PersonMatchResult.NotFound(new MissingApiKeyException("Apollo").Message);
+            return PersonMatchResult.Failure(new MissingApiKeyException("Apollo").Message, stop: true);
 
         try
         {
@@ -99,13 +99,15 @@ public class ApolloPersonEmailFinder : IPersonEmailFinder
                 _logger.LogWarning(
                     "Apollo yetki hatası ({Status}): anahtarın people/match scope'u açık mı kontrol edin. {Body}",
                     (int)response.StatusCode, Truncate(body, 300));
-                return PersonMatchResult.NotFound($"Apollo yetki hatası ({(int)response.StatusCode}). API anahtarının scope'unu kontrol edin.");
+                return PersonMatchResult.Failure($"Apollo yetki hatası ({(int)response.StatusCode}). API anahtarının scope'unu kontrol edin.", stop: true);
             }
 
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogWarning("Apollo hatası {Status}: {Body}", (int)response.StatusCode, Truncate(body, 300));
-                return PersonMatchResult.NotFound($"Apollo API {(int)response.StatusCode}: {Truncate(body, 150)}");
+                // 402/429 veya govdede kredi uyarisi (Apollo 422 ile donebiliyor): kalan kisiler de acilamaz.
+                var stop = (int)response.StatusCode is 402 or 429 || body.Contains("credit", StringComparison.OrdinalIgnoreCase);
+                return PersonMatchResult.Failure($"Apollo API {(int)response.StatusCode}: {Truncate(body, 150)}", stop);
             }
 
             var match = ParseMatch(body);
@@ -116,13 +118,13 @@ public class ApolloPersonEmailFinder : IPersonEmailFinder
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
             _logger.LogWarning("Apollo isteği zaman aşımına uğradı: {Label}", logLabel);
-            return PersonMatchResult.NotFound("Apollo isteği zaman aşımına uğradı.");
+            return PersonMatchResult.Failure("Apollo isteği zaman aşımına uğradı.");
         }
         catch (Exception ex)
         {
             // Zenginlestirme akisi opsiyoneldir; hata olsa da pipeline durmaz.
             _logger.LogWarning(ex, "Apollo eşleşmesi başarısız: {Label}", logLabel);
-            return PersonMatchResult.NotFound(ex.Message);
+            return PersonMatchResult.Failure(ex.Message);
         }
     }
 
